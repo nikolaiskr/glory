@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чеклист смены</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Russo+One&display=swap");
+
+    :root {
+      --bg: #f5f5f2;
+      --bg-2: #ebebe6;
+      --card: #ffffff;
+      --text: #050505;
+      --muted: #595959;
+      --muted-2: #8c8c8c;
+      --line: #d9d9d2;
+      --line-strong: #0b0b0b;
+      --brand-ink: #151515;
+      --black: #050505;
+      --black-soft: #1a1a1a;
+      --white: #ffffff;
+      --gray-soft: #f0f0ec;
+      --green: #147a36;
+      --green-soft: #edf8f0;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.10);
+      --shadow-soft: 0 10px 24px rgba(0, 0, 0, 0.07);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --focus: 0 0 0 4px rgba(0, 0, 0, 0.12);
+      --brand-font: "Russo One", Impact, Haettenschweiler, "Arial Black", Arial, sans-serif;
+      --ui-font: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--text);
+      font-family: var(--ui-font);
+      font-size: 16px;
+      line-height: 1.5;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.55), rgba(245,245,242,0.92)),
+        repeating-linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.025) 0,
+          rgba(0, 0, 0, 0.025) 1px,
+          transparent 1px,
+          transparent 22px
+        ),
+        var(--bg);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.75;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 14px 16px 110px;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      gap: 10px;
+      padding: 10px 0 12px;
+      background: transparent;
+      border: 0;
+    }
+
+    .brand {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      width: min(620px, 100%);
+      min-width: 0;
+      text-align: center;
+    }
+
+    .brand-mark {
+      display: none;
+    }
+
+    .brand-logo {
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+      width: 100%;
+      color: var(--brand-ink);
+    }
+
+    .brand-logo-img {
+      width: clamp(112px, 24vw, 166px);
+      height: auto;
+      display: block;
+      object-fit: contain;
+      opacity: 0.68;
+      filter: grayscale(1) contrast(0.9);
+      mix-blend-mode: multiply;
+    }
+
+    .brand-lines {
+      display: grid;
+      gap: 4px;
+      width: min(440px, 82vw);
+      margin: 0 auto;
+      color: var(--brand-ink);
+    }
+
+    .brand-lines span {
+      display: block;
+      height: 3px;
+      width: 100%;
+      background: currentColor;
+      border-radius: 999px;
+      transform-origin: center;
+    }
+
+    .brand-title {
+      margin: 0;
+      color: var(--brand-ink);
+      font-family: var(--brand-font);
+      font-size: clamp(23px, 6.5vw, 46px);
+      line-height: 0.95;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transform: skewX(-8deg);
+      text-wrap: balance;
+    }
+
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--brand-ink);
+      opacity: 0.62;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .section-nav {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 8px 0 16px;
+    }
+
+    .nav-btn {
+      min-height: 48px;
+      padding: 11px 14px;
+      color: var(--black);
+      border: 1px solid rgba(0,0,0,0.22);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.75);
+      font-family: var(--brand-font);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .nav-btn.is-active,
+    .nav-btn:hover {
+      color: #fff;
+      background: var(--black);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.14);
+      transform: translateY(-1px);
+    }
+
+    .crest,
+    .crest-icon,
+    .crest-core {
+      display: none !important;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow);
+    }
+
+    .card-inner {
+      padding: 20px;
+    }
+
+    .intro-card {
+      overflow: hidden;
+      position: relative;
+      border-color: rgba(0,0,0,0.20);
+    }
+
+    .intro-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 9px;
+      background:
+        linear-gradient(var(--black), var(--black)) 0 0 / 100% 3px no-repeat,
+        linear-gradient(var(--black), var(--black)) 0 3px / 100% 3px no-repeat,
+        linear-gradient(var(--black), var(--black)) 0 6px / 100% 3px no-repeat;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      color: var(--black);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--black);
+      border-radius: 999px;
+      background: var(--white);
+    }
+
+    .intro-title {
+      margin: 16px 0 8px;
+      font-family: var(--brand-font);
+      font-size: clamp(28px, 8vw, 56px);
+      line-height: 0.98;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      transform: skewX(-7deg);
+    }
+
+    .intro-text {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: clamp(16px, 3.7vw, 19px);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--brand-font);
+      font-size: 18px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transform: skewX(-6deg);
+    }
+
+    .card-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label,
+    .field-label {
+      color: var(--text);
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--black);
+      box-shadow: var(--focus);
+    }
+
+    .sheet-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      color: var(--black);
+      font-weight: 900;
+      border: 1px solid rgba(0,0,0,0.18);
+      border-radius: 16px;
+      background: var(--gray-soft);
+    }
+
+    .status-dot {
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      margin-top: 7px;
+      border-radius: 999px;
+      background: var(--black);
+      box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.10);
+    }
+
+    .btn-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 56px;
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid var(--black);
+      border-radius: 16px;
+      font-family: var(--brand-font);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--black);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-gold {
+      color: var(--black);
+      background: #fff;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-gold:hover,
+    .btn-ghost:hover {
+      color: #fff;
+      background: var(--black);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-ghost {
+      color: var(--black);
+      border: 1px solid var(--black);
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-card {
+      display: grid;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+      background: #fff;
+      color: var(--black);
+      border: 1px solid var(--black);
+    }
+
+    .status-pill.opened {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: rgba(20, 122, 54, 0.35);
+    }
+
+    .status-pill.closed {
+      color: var(--black);
+      background: var(--gray-soft);
+      border-color: var(--black);
+    }
+
+    .action-screen {
+      margin-top: 16px;
+      animation: enter 0.28s ease both;
+      border-color: rgba(0,0,0,0.20);
+    }
+
+    .screen-header {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-family: var(--brand-font);
+      font-size: clamp(27px, 7vw, 42px);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      transform: skewX(-7deg);
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .progress-bar {
+      overflow: hidden;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--black);
+      transition: width 0.28s ease;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 70px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .check-item:hover {
+      transform: translateY(-1px);
+      border-color: var(--black);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.07);
+    }
+
+    .check-item.is-done {
+      border-color: var(--black);
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.055), transparent),
+        #fff;
+    }
+
+    .custom-check {
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--black);
+      border-radius: 10px;
+      background: #fff;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .check-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .check-input:focus + .custom-check {
+      box-shadow: var(--focus);
+    }
+
+    .check-input:checked + .custom-check {
+      border-color: var(--black);
+      background: var(--black);
+      transform: scale(1.04) rotate(-2deg);
+    }
+
+    .custom-check::after {
+      content: "";
+      width: 13px;
+      height: 7px;
+      border-left: 3px solid #fff;
+      border-bottom: 3px solid #fff;
+      opacity: 0;
+      transform: translateY(-1px) rotate(-45deg) scale(0.55);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .check-input:checked + .custom-check::after {
+      opacity: 1;
+      transform: translateY(-1px) rotate(-45deg) scale(1);
+    }
+
+    .check-text {
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -0.015em;
+    }
+
+    .success-panel {
+      display: none;
+      margin-top: 20px;
+      animation: enter 0.28s ease both;
+    }
+
+    .success-panel.is-visible {
+      display: grid;
+      gap: 14px;
+    }
+
+    .success-message {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      color: var(--green);
+      font-weight: 950;
+      border: 1px solid rgba(20, 122, 54, 0.24);
+      border-radius: 18px;
+      background: var(--green-soft);
+      box-shadow: 0 12px 22px rgba(20, 122, 54, 0.08);
+    }
+
+    .comment-box {
+      padding: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(0,0,0,0.03), transparent 38%),
+        #fff;
+    }
+
+    .reminder-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .reminder-row input {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      accent-color: var(--black);
+      cursor: pointer;
+    }
+
+    .reminder-title {
+      display: block;
+      font-weight: 950;
+    }
+
+    .reminder-help {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .floating-history {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      width: auto;
+      min-height: 54px;
+      padding-inline: 18px;
+      border-radius: 999px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.is-visible {
+      display: flex;
+      animation: fadeIn 0.18s ease both;
+    }
+
+    .modal {
+      width: min(720px, 100%);
+      max-height: min(76vh, 720px);
+      overflow: hidden;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.26);
+      animation: slideUp 0.24s ease both;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--brand-font);
+      font-size: 20px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transform: skewX(-6deg);
+    }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: var(--black);
+      border: 1px solid var(--black);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .modal-body {
+      display: grid;
+      gap: 12px;
+      max-height: calc(min(76vh, 720px) - 79px);
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .log-item {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .log-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .log-type {
+      display: inline-flex;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 950;
+      background: var(--black);
+    }
+
+    .log-date {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .log-comment {
+      margin: 0;
+      color: var(--text);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed #9f9f98;
+      border-radius: 20px;
+      background: #fbfbf8;
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 104px;
+      right: 16px;
+      left: 16px;
+      z-index: 200;
+      display: grid;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: min(620px, 100%);
+      margin-left: auto;
+      padding: 14px 14px;
+      color: var(--black);
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.15);
+      pointer-events: auto;
+      animation: toastIn 0.24s ease both;
+    }
+
+    .toast strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .toast button {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      color: var(--black);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+
+
+    .sales-screen {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+      animation: enter 0.28s ease both;
+    }
+
+    .sales-layout {
+      display: grid;
+      gap: 16px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .metric-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.04);
+    }
+
+    .metric-label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric-value {
+      display: block;
+      margin-top: 5px;
+      color: var(--black);
+      font-family: var(--brand-font);
+      font-size: clamp(24px, 7vw, 36px);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      transform: skewX(-6deg);
+    }
+
+    .product-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .product-row {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.04);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .product-row:hover {
+      transform: translateY(-1px);
+      border-color: var(--black);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.08);
+    }
+
+    .product-row.is-sold {
+      color: #fff;
+      border-color: var(--black);
+      background: var(--black);
+      box-shadow: 0 18px 34px rgba(0,0,0,0.18);
+    }
+
+    .product-row.is-sold .product-meta,
+    .product-row.is-sold .product-state,
+    .product-row.is-sold .product-small,
+    .product-row.is-sold .discount-field span {
+      color: rgba(255,255,255,0.72);
+    }
+
+    .product-row.is-sold .discount-field input {
+      color: #fff;
+      border-color: rgba(255,255,255,0.38);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .product-main {
+      display: grid;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .product-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 950;
+      letter-spacing: -0.015em;
+    }
+
+    .product-meta,
+    .product-state,
+    .product-small {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .product-state {
+      display: inline-flex;
+      width: fit-content;
+      padding: 5px 8px;
+      color: var(--black);
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .product-row.is-sold .product-state {
+      color: #fff;
+      border-color: rgba(255,255,255,0.55);
+    }
+
+    .product-controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    .discount-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .discount-field span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .discount-field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    .discount-field input:focus {
+      border-color: var(--black);
+      box-shadow: var(--focus);
+    }
+
+    .product-money {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid rgba(0,0,0,0.10);
+      border-radius: 16px;
+      background: rgba(0,0,0,0.035);
+    }
+
+    .product-row.is-sold .product-money {
+      border-color: rgba(255,255,255,0.20);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .empty-products {
+      margin-top: 16px;
+    }
+
+    .sales-hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 720px) {
+      .app {
+        padding: 18px 24px 120px;
+      }
+
+      .hero {
+        grid-template-columns: 1.18fr 0.82fr;
+        align-items: start;
+      }
+
+      .section-nav {
+        grid-template-columns: auto auto;
+        justify-content: center;
+      }
+
+      .nav-btn {
+        min-width: 220px;
+      }
+
+      .sales-layout {
+        grid-template-columns: 0.78fr 1.22fr;
+        align-items: start;
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .product-row {
+        grid-template-columns: minmax(0, 1.2fr) 180px 210px;
+        align-items: center;
+      }
+
+      .grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr auto;
+        align-items: end;
+      }
+
+      .btn-row.main-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .btn-row.inline-actions {
+        grid-template-columns: auto auto;
+        justify-content: start;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .brand-lines {
+        gap: 3px;
+      }
+
+      .brand-lines span {
+        height: 2px;
+      }
+
+      .btn {
+        min-height: 58px;
+      }
+
+      .floating-history {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        justify-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Сезон славы — чеклист смены">
+        <div class="brand-logo" aria-hidden="true">
+          <img class="brand-logo-img" src="data:image/png;base64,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" alt="" />
+          <div class="brand-lines">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+        <div>
+          <h1 class="brand-title">Чеклист смены</h1>
+          <div class="brand-subtitle">Открытие / закрытие · локальная история · Google Sheets</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Разделы сайта">
+      <button class="nav-btn is-active" type="button" id="navChecklistBtn">Чеклист смены</button>
+      <button class="nav-btn" type="button" id="navSalesBtn">Продажи и 5%</button>
+    </nav>
+
+    <section id="homeScreen" class="hero">
+      <article class="card intro-card">
+        <div class="card-inner">
+          <span class="eyebrow">СЕЗОН СЛАВЫ · GOOGLE SHEETS · LOCALSTORAGE</span>
+          <h2 class="intro-title">Смена под контролем</h2>
+          <p class="intro-text">
+            Чёрно-белый чеклист в стиле рабочей формы: все пункты отмечаются вручную, комментарии и история сохраняются прямо в браузере.
+          </p>
+
+          <div class="btn-row main-actions">
+            <button class="btn btn-primary" type="button" id="openShiftBtn">ОТКРЫТЬ СМЕНУ</button>
+            <button class="btn btn-gold" type="button" id="closeShiftBtn">ЗАКРЫТЬ СМЕНУ</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="grid">
+        <section class="card">
+          <div class="card-inner status-card">
+            <div>
+              <h2 class="card-title">Текущий статус</h2>
+              <p class="card-note">Сохраняется после перезагрузки страницы.</p>
+            </div>
+            <span class="status-pill" id="shiftStatusPill">Не начата</span>
+            <p class="card-note" id="lastActionText">Последних действий пока нет.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-inner control-card">
+            <div>
+              <h2 class="card-title">Google Sheets</h2>
+              <p class="card-note">Рабочий локальный режим без авторизации. Реальная интеграция описана в комментариях JS-кода.</p>
+            </div>
+
+            <div class="field">
+              <label for="sheetUrl">URL Google Таблицы</label>
+              <input class="input" id="sheetUrl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            </div>
+
+            <div class="field">
+              <label for="employeeSelect">Сотрудник на смене</label>
+              <select class="select" id="employeeSelect">
+                <option value="Не выбран">Не выбран</option>
+                <option value="Иванов">Иванов</option>
+                <option value="Петрова">Петрова</option>
+                <option value="Сидоров">Сидоров</option>
+              </select>
+            </div>
+
+            <div class="btn-row inline-actions">
+              <button class="btn btn-ghost" type="button" id="connectSheetBtn">Подключить</button>
+              <button class="btn btn-primary" type="button" id="loadSheetBtn">Загрузить из Google Sheets</button>
+            </div>
+
+            <div class="sheet-status" role="status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="sheetStatusText">Данные из Google Sheets: сотрудник на смене — Не выбран</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section id="actionScreen" class="card action-screen hidden" aria-live="polite">
+      <div class="card-inner">
+        <div class="screen-header">
+          <span class="eyebrow" id="actionEyebrow">Чеклист</span>
+          <h2 class="screen-title" id="actionTitle">Открытие смены</h2>
+          <p class="card-note" id="actionDescription">Отметьте все пункты вручную. Финальное сообщение появится только после полного выполнения чеклиста.</p>
+        </div>
+
+        <div class="progress-wrap" aria-label="Прогресс выполнения чеклиста">
+          <div class="progress-top">
+            <span>Прогресс</span>
+            <span id="progressText">0 из 5</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="checklist" id="checklistContainer"></div>
+
+        <div class="success-panel" id="successPanel">
+          <div class="success-message" id="successMessage">✅ Смена успешно открыта</div>
+
+          <div class="comment-box">
+            <div class="field">
+              <label for="shiftComment">Комментарий для следующего сотрудника</label>
+              <textarea class="textarea" id="shiftComment" rows="3" placeholder="Например: закончилась упаковка, пришёл новый заказ, нужно проверить поставку..."></textarea>
+            </div>
+
+            <label class="reminder-row" for="reminderCheckbox">
+              <input id="reminderCheckbox" type="checkbox" />
+              <span>
+                <span class="reminder-title">Поставить напоминалку себе на завтра</span>
+                <span class="reminder-help">Текст напоминания возьмётся из комментария. Если комментарий пустой — сохранится стандартное напоминание.</span>
+              </span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary" type="button" id="backHomeBtn">На главную</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="salesScreen" class="sales-screen hidden" aria-live="polite">
+      <article class="card">
+        <div class="card-inner">
+          <span class="eyebrow">СЕЗОН СЛАВЫ · ПРОДАЖИ · 5%</span>
+          <h2 class="intro-title">Продажи и процент сотрудника</h2>
+          <p class="intro-text">
+            Раздел для расчёта выплаты сотруднику: 5% от суммы продажи. Ниже можно загрузить базу товаров, отмечать проданные позиции нажатием на строку и фиксировать скидку по каждой продаже.
+          </p>
+        </div>
+      </article>
+
+      <div class="sales-layout">
+        <section class="card">
+          <div class="card-inner control-card">
+            <div>
+              <h2 class="card-title">Быстрый расчёт</h2>
+              <p class="card-note">Введите сумму продажи — сайт сразу посчитает 5% сотруднику.</p>
+            </div>
+
+            <div class="field">
+              <label for="saleAmountInput">Сумма продажи</label>
+              <input class="input" id="saleAmountInput" type="text" inputmode="decimal" placeholder="Например: 12000" />
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">5% сотруднику</span>
+              <strong class="metric-value" id="manualCommissionValue">0 ₽</strong>
+            </div>
+
+            <p class="sales-hint">Формула простая: сумма продажи × 0,05.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-inner control-card">
+            <div>
+              <h2 class="card-title">База товаров</h2>
+              <p class="card-note">Нажмите на строку товара, чтобы отметить продажу. Скидку можно указать в процентах прямо в строке.</p>
+            </div>
+
+            <div class="btn-row inline-actions">
+              <button class="btn btn-primary" type="button" id="loadProductsBtn">Загрузить базу товаров</button>
+              <button class="btn btn-ghost" type="button" id="resetProductsBtn">Сбросить отметки</button>
+            </div>
+
+            <div class="metric-grid">
+              <div class="metric-card">
+                <span class="metric-label">Продано</span>
+                <strong class="metric-value" id="soldCountValue">0</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Сумма с учётом скидок</span>
+                <strong class="metric-value" id="soldRevenueValue">0 ₽</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">5% сотруднику</span>
+                <strong class="metric-value" id="soldCommissionValue">0 ₽</strong>
+              </div>
+            </div>
+
+            <div class="product-list" id="productList"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <button class="btn btn-primary floating-history" type="button" id="historyBtn">История смен</button>
+
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <section class="modal">
+      <header class="modal-header">
+        <h2 class="modal-title" id="historyTitle">История смен</h2>
+        <button class="icon-btn" type="button" id="closeHistoryBtn" aria-label="Закрыть историю">×</button>
+      </header>
+      <div class="modal-body" id="historyList"></div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEYS = {
+      status: "shiftChecklist.status",
+      logs: "shiftChecklist.logs",
+      employee: "shiftChecklist.employee",
+      sheetUrl: "shiftChecklist.sheetUrl",
+      reminder: "shiftChecklist.reminder",
+      products: "shiftChecklist.products"
+    };
+
+    const PRODUCT_CATALOG = [
+      { id: "hoodie-black", name: "Худи чёрное Сезон Славы", sku: "SS-HOODIE-BLK", price: 8900 },
+      { id: "tee-white", name: "Футболка белая Сезон Славы", sku: "SS-TEE-WHT", price: 3900 },
+      { id: "cap-black", name: "Кепка чёрная", sku: "SS-CAP-BLK", price: 2900 },
+      { id: "pants-graphite", name: "Брюки графитовые", sku: "SS-PANTS-GRF", price: 7600 },
+      { id: "bag-shopper", name: "Шоппер хлопковый", sku: "SS-BAG-COT", price: 1800 },
+      { id: "longsleeve", name: "Лонгслив базовый", sku: "SS-LONG-BLK", price: 5200 }
+    ];
+
+    const CHECKLISTS = {
+      open: {
+        typeLabel: "Открытие",
+        title: "Открытие смены",
+        eyebrow: "Открытие рабочей смены",
+        success: "✅ Смена успешно открыта",
+        statusValue: "opened",
+        statusLabel: "Открыта",
+        items: [
+          "Написать в рабочий чат о приходе на смену",
+          "Включить свет",
+          "Проверить интернет-соединение",
+          "Проверить работу камеры видеонаблюдения",
+          "Включить Эвотор и убедиться в его корректной работе",
+          "Проверить работоспособность терминала оплаты",
+          "Проверить наличие чековой ленты",
+          "Проверить наличие пакетов, конфет и воды для гостей",
+          "Включить музыку и проверить заряд колонки",
+          "Провести влажную уборку шоурума",
+          "Проверить порядок в примерочной зоне",
+          "Отпарить изделия при необходимости",
+          "Проверить, чтобы все этикетки были размещены аккуратно и повернуты лицом вперед",
+          "Доложить отсутствующие размеры и привести выкладку в порядок",
+          "Сделать фотографию общего плана магазина: зал целиком + телефон с актуальными датой и временем, затем отправить фото в рабочий чат",
+          "Отправить в рабочий чат: «Магазин открыт, все готово к работе»"
+        ]
+      },
+      close: {
+        typeLabel: "Закрытие",
+        title: "Закрытие смены",
+        eyebrow: "Закрытие рабочей смены",
+        success: "✅ Смена успешно закрыта",
+        statusValue: "closed",
+        statusLabel: "Закрыта",
+        items: [
+          "Проверить примерочную зону и убедиться, что в ней не осталось изделий",
+          "Вернуть все вещи на свои места и привести зал в порядок",
+          "Проверить складскую зону и убрать лишнее",
+          "Выбросить мусор и установить новый пакет",
+          "Пересчитать кассу",
+          "Сверить фактическую выручку с отчетом Эвотора",
+          "Сделать закрытие смены через Эвотор с формированием полного отчета: сумма продаж, отчет по личным продажам, выписка всех проданных товаров, расчет своего процента",
+          "Сделать списание через МойСклад",
+          "Подготовить итоговый отчет по установленному шаблону и заполнить рабочую таблицу",
+          "Сделать фотографию зала и отправить ее в рабочий чат",
+          "Выключить музыку",
+          "Зарядить телефон",
+          "Зарядить терминал",
+          "Зарядить колонку",
+          "Выключить свет",
+          "Закрыть магазин",
+          "Отправить отчет в рабочий чат и зафиксировать время ухода"
+        ]
+      }
+    };
+
+    const state = {
+      currentMode: null,
+      currentLogId: null,
+      completed: false
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+
+    const homeScreen = $("#homeScreen");
+    const actionScreen = $("#actionScreen");
+    const salesScreen = $("#salesScreen");
+    const checklistContainer = $("#checklistContainer");
+    const successPanel = $("#successPanel");
+    const successMessage = $("#successMessage");
+    const shiftComment = $("#shiftComment");
+    const reminderCheckbox = $("#reminderCheckbox");
+    const progressText = $("#progressText");
+    const progressFill = $("#progressFill");
+    const shiftStatusPill = $("#shiftStatusPill");
+    const lastActionText = $("#lastActionText");
+    const employeeSelect = $("#employeeSelect");
+    const sheetUrl = $("#sheetUrl");
+    const sheetStatusText = $("#sheetStatusText");
+    const toastStack = $("#toastStack");
+    const historyModal = $("#historyModal");
+    const historyList = $("#historyList");
+    const navChecklistBtn = $("#navChecklistBtn");
+    const navSalesBtn = $("#navSalesBtn");
+    const saleAmountInput = $("#saleAmountInput");
+    const manualCommissionValue = $("#manualCommissionValue");
+    const productList = $("#productList");
+    const soldCountValue = $("#soldCountValue");
+    const soldRevenueValue = $("#soldRevenueValue");
+    const soldCommissionValue = $("#soldCommissionValue");
+
+    document.addEventListener("DOMContentLoaded", init);
+
+    function init() {
+      restoreFormState();
+      renderStatus();
+      renderSalesCalculator();
+      renderProducts();
+      showReminderOnLoad();
+
+      navChecklistBtn.addEventListener("click", showChecklistSection);
+      navSalesBtn.addEventListener("click", showSalesSection);
+      $("#openShiftBtn").addEventListener("click", () => startChecklist("open"));
+      $("#closeShiftBtn").addEventListener("click", () => startChecklist("close"));
+      $("#backHomeBtn").addEventListener("click", goHome);
+      $("#connectSheetBtn").addEventListener("click", connectSheet);
+      $("#loadSheetBtn").addEventListener("click", loadSheetData);
+      $("#loadProductsBtn").addEventListener("click", loadProductsFromSheet);
+      $("#resetProductsBtn").addEventListener("click", resetProducts);
+      saleAmountInput.addEventListener("input", renderSalesCalculator);
+      $("#historyBtn").addEventListener("click", openHistory);
+      $("#closeHistoryBtn").addEventListener("click", closeHistory);
+
+      historyModal.addEventListener("click", (event) => {
+        if (event.target === historyModal) closeHistory();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && historyModal.classList.contains("is-visible")) {
+          closeHistory();
+        }
+      });
+
+      employeeSelect.addEventListener("change", () => {
+        localStorage.setItem(STORAGE_KEYS.employee, employeeSelect.value);
+        renderSheetStatus();
+      });
+
+      sheetUrl.addEventListener("input", () => {
+        localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl.value.trim());
+      });
+
+      shiftComment.addEventListener("input", () => {
+        updateCurrentLogComment(shiftComment.value);
+        if (reminderCheckbox.checked) saveReminder();
+      });
+
+      reminderCheckbox.addEventListener("change", () => {
+        if (reminderCheckbox.checked) {
+          saveReminder();
+          showToast("Напоминалка сохранена", "Завтра при загрузке сайта появится баннер с текстом напоминания.");
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.reminder);
+          showToast("Напоминалка отключена", "Активная напоминалка удалена из localStorage.");
+        }
+      });
+    }
+
+    function restoreFormState() {
+      const savedEmployee = localStorage.getItem(STORAGE_KEYS.employee) || "Не выбран";
+      const savedSheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl) || "";
+      const employeeValues = Array.from(employeeSelect.options).map((option) => option.value);
+      employeeSelect.value = employeeValues.includes(savedEmployee) ? savedEmployee : "Не выбран";
+      sheetUrl.value = savedSheetUrl;
+      renderSheetStatus();
+    }
+
+    function startChecklist(mode) {
+      const config = CHECKLISTS[mode];
+      state.currentMode = mode;
+      state.currentLogId = null;
+      state.completed = false;
+
+      $("#actionTitle").textContent = config.title;
+      $("#actionEyebrow").textContent = config.eyebrow;
+      successMessage.textContent = config.success;
+      shiftComment.value = "";
+      reminderCheckbox.checked = false;
+      successPanel.classList.remove("is-visible");
+
+      checklistContainer.innerHTML = "";
+      config.items.forEach((item, index) => {
+        const label = document.createElement("label");
+        label.className = "check-item";
+        label.setAttribute("for", `check-${mode}-${index}`);
+
+        label.innerHTML = `
+          <input class="check-input" id="check-${mode}-${index}" type="checkbox" />
+          <span class="custom-check" aria-hidden="true"></span>
+          <span class="check-text">${escapeHtml(item)}</span>
+        `;
+
+        const input = label.querySelector("input");
+        input.addEventListener("change", () => {
+          label.classList.toggle("is-done", input.checked);
+          updateChecklistProgress();
+        });
+
+        checklistContainer.appendChild(label);
+      });
+
+      salesScreen.classList.add("hidden");
+      homeScreen.classList.add("hidden");
+      actionScreen.classList.remove("hidden");
+      setActiveNav("checklist");
+      updateChecklistProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateChecklistProgress() {
+      const inputs = Array.from(checklistContainer.querySelectorAll("input[type='checkbox']"));
+      const checkedCount = inputs.filter((input) => input.checked).length;
+      const totalCount = inputs.length || 1;
+      const percent = Math.round((checkedCount / totalCount) * 100);
+
+      progressText.textContent = `${checkedCount} из ${totalCount}`;
+      progressFill.style.width = `${percent}%`;
+
+      if (checkedCount === totalCount && !state.completed) {
+        completeChecklist();
+      }
+    }
+
+    function completeChecklist() {
+      const config = CHECKLISTS[state.currentMode];
+      state.completed = true;
+      localStorage.setItem(STORAGE_KEYS.status, config.statusValue);
+      state.currentLogId = createShiftLog(config);
+      successPanel.classList.add("is-visible");
+      renderStatus();
+      showToast(config.success, "Теперь можно оставить комментарий и вернуться на главную.");
+      setTimeout(() => shiftComment.focus(), 180);
+    }
+
+    function createShiftLog(config) {
+      const logs = getLogs();
+      const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const now = new Date();
+
+      logs.unshift({
+        id,
+        type: config.typeLabel,
+        status: config.statusLabel,
+        employee: employeeSelect.value,
+        comment: "",
+        iso: now.toISOString(),
+        date: now.toLocaleDateString("ru-RU"),
+        time: now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+      });
+
+      saveLogs(logs);
+      return id;
+    }
+
+    function updateCurrentLogComment(comment) {
+      if (!state.currentLogId) return;
+      const logs = getLogs();
+      const log = logs.find((item) => item.id === state.currentLogId);
+      if (!log) return;
+      log.comment = comment.trim();
+      saveLogs(logs);
+      renderStatus();
+    }
+
+    function goHome() {
+      actionScreen.classList.add("hidden");
+      salesScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+      setActiveNav("checklist");
+      state.currentMode = null;
+      state.currentLogId = null;
+      state.completed = false;
+      renderStatus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showChecklistSection() {
+      actionScreen.classList.add("hidden");
+      salesScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+      setActiveNav("checklist");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showSalesSection() {
+      actionScreen.classList.add("hidden");
+      homeScreen.classList.add("hidden");
+      salesScreen.classList.remove("hidden");
+      setActiveNav("sales");
+      renderProducts();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setActiveNav(section) {
+      navChecklistBtn.classList.toggle("is-active", section === "checklist");
+      navSalesBtn.classList.toggle("is-active", section === "sales");
+    }
+
+    function renderStatus() {
+      const status = localStorage.getItem(STORAGE_KEYS.status) || "not_started";
+      const logs = getLogs();
+      const lastLog = logs[0];
+
+      shiftStatusPill.className = "status-pill";
+      if (status === "opened") {
+        shiftStatusPill.textContent = "Открыта";
+        shiftStatusPill.classList.add("opened");
+      } else if (status === "closed") {
+        shiftStatusPill.textContent = "Закрыта";
+        shiftStatusPill.classList.add("closed");
+      } else {
+        shiftStatusPill.textContent = "Не начата";
+      }
+
+      if (lastLog) {
+        const commentText = lastLog.comment ? ` Комментарий: ${lastLog.comment}` : " Комментарий пока не добавлен.";
+        lastActionText.textContent = `${lastLog.type} · ${lastLog.date}, ${lastLog.time} · ${lastLog.employee}.${commentText}`;
+      } else {
+        lastActionText.textContent = "Последних действий пока нет.";
+      }
+    }
+
+    function connectSheet() {
+      localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl.value.trim());
+      renderSheetStatus();
+      showToast("Таблица подключена", "Ссылка сохранена локально. Для реального API нужна авторизация или Apps Script/Web App.");
+    }
+
+    function loadSheetData() {
+      const button = $("#loadSheetBtn");
+      const previousText = button.textContent;
+      const employees = ["Иванов", "Петрова", "Сидоров"];
+      button.disabled = true;
+      button.textContent = "Загрузка данных...";
+
+      setTimeout(() => {
+        const nextEmployee = employees[Math.floor(Math.random() * employees.length)];
+        employeeSelect.value = nextEmployee;
+        localStorage.setItem(STORAGE_KEYS.employee, nextEmployee);
+        renderSheetStatus();
+        button.disabled = false;
+        button.textContent = previousText;
+        showToast("Данные загружены", `Google Sheets вернул сотрудника: ${nextEmployee}.`);
+      }, 760);
+    }
+
+    function renderSheetStatus() {
+      sheetStatusText.textContent = `Данные из Google Sheets: сотрудник на смене — ${employeeSelect.value}`;
+    }
+
+    function saveReminder() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(9, 0, 0, 0);
+
+      const defaultText = state.currentMode === "close"
+        ? "Проверить итоги закрытия смены и отчёт руководителю."
+        : "Проверить задачи после открытия смены.";
+
+      const reminder = {
+        active: true,
+        text: shiftComment.value.trim() || defaultText,
+        date: tomorrow.toISOString().slice(0, 10),
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(STORAGE_KEYS.reminder, JSON.stringify(reminder));
+    }
+
+    function showReminderOnLoad() {
+      const reminder = getReminder();
+      if (!reminder || !reminder.active) return;
+      showToast("🔔 Напоминание", `${reminder.text} Дата: ${formatDate(reminder.date)}.`, 12000);
+    }
+
+    function openHistory() {
+      const logs = getLogs();
+      historyList.innerHTML = "";
+
+      if (!logs.length) {
+        historyList.innerHTML = `<div class="empty-state">История пока пустая. Откройте или закройте смену, чтобы здесь появился первый лог.</div>`;
+      } else {
+        logs.forEach((log) => {
+          const item = document.createElement("article");
+          item.className = "log-item";
+          item.innerHTML = `
+            <div class="log-top">
+              <div>
+                <span class="log-type">${escapeHtml(log.type)}</span>
+                <div class="card-note">Сотрудник: ${escapeHtml(log.employee || "Не выбран")}</div>
+              </div>
+              <div class="log-date">${escapeHtml(log.date)}<br>${escapeHtml(log.time)}</div>
+            </div>
+            <p class="log-comment">${escapeHtml(log.comment || "Комментарий не указан.")}</p>
+          `;
+          historyList.appendChild(item);
+        });
+      }
+
+      historyModal.classList.add("is-visible");
+    }
+
+    function closeHistory() {
+      historyModal.classList.remove("is-visible");
+    }
+
+    function showToast(title, message, timeout = 5200) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `
+        <div>
+          <strong>${escapeHtml(title)}</strong>
+          <span>${escapeHtml(message)}</span>
+        </div>
+        <button type="button" aria-label="Закрыть уведомление">×</button>
+      `;
+
+      const close = () => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 180);
+      };
+
+      toast.querySelector("button").addEventListener("click", close);
+      toastStack.appendChild(toast);
+      if (timeout) setTimeout(close, timeout);
+    }
+
+
+    function renderSalesCalculator() {
+      const amount = parseMoney(saleAmountInput.value);
+      manualCommissionValue.textContent = formatMoney(amount * 0.05);
+    }
+
+    function loadProductsFromSheet() {
+      const button = $("#loadProductsBtn");
+      const previousText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Загрузка базы...";
+
+      setTimeout(() => {
+        const products = PRODUCT_CATALOG.map((product) => ({
+          ...product,
+          sold: false,
+          discount: 0
+        }));
+        saveProducts(products);
+        renderProducts();
+        button.disabled = false;
+        button.textContent = previousText;
+        showToast("База товаров загружена", "Теперь можно нажимать на строки, отмечать продажи и указывать скидку.");
+      }, 720);
+    }
+
+    function resetProducts() {
+      const products = getProducts().map((product) => ({
+        ...product,
+        sold: false,
+        discount: 0
+      }));
+      saveProducts(products);
+      renderProducts();
+      showToast("Отметки сброшены", "Все товары снова в статусе: не продано.");
+    }
+
+    function renderProducts() {
+      const products = getProducts();
+      productList.innerHTML = "";
+
+      if (!products.length) {
+        productList.innerHTML = `
+          <div class="empty-state empty-products">
+            База товаров пока не загружена. Нажмите «Загрузить базу товаров», чтобы увидеть список и начать отмечать продажи.
+          </div>
+        `;
+        renderProductMetrics(products);
+        return;
+      }
+
+      products.forEach((product) => {
+        const row = document.createElement("article");
+        row.className = `product-row${product.sold ? " is-sold" : ""}`;
+        row.dataset.productId = product.id;
+
+        const discount = clamp(Number(product.discount) || 0, 0, 100);
+        const finalPrice = getDiscountedPrice(product.price, discount);
+        const commission = product.sold ? finalPrice * 0.05 : 0;
+
+        row.innerHTML = `
+          <div class="product-main" role="button" tabindex="0" aria-label="Отметить продажу товара ${escapeHtml(product.name)}">
+            <span class="product-state">${product.sold ? "Продано" : "Нажмите для продажи"}</span>
+            <h3 class="product-title">${escapeHtml(product.name)}</h3>
+            <span class="product-meta">Артикул: ${escapeHtml(product.sku)}</span>
+          </div>
+
+          <label class="discount-field">
+            <span>Скидка, %</span>
+            <input class="discount-input" type="number" min="0" max="100" step="1" value="${discount}" inputmode="numeric" aria-label="Скидка для товара ${escapeHtml(product.name)}" />
+          </label>
+
+          <div class="product-money">
+            <strong>Цена: ${formatMoney(product.price)}</strong>
+            <span class="product-small js-final-price">После скидки: ${formatMoney(finalPrice)}</span>
+            <span class="product-small js-commission">5% сотруднику: ${formatMoney(commission)}</span>
+          </div>
+        `;
+
+        row.addEventListener("click", (event) => {
+          if (event.target.closest("input, label, button")) return;
+          toggleProductSold(product.id);
+        });
+
+        row.querySelector(".product-main").addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleProductSold(product.id);
+          }
+        });
+
+        row.querySelector(".discount-input").addEventListener("input", (event) => {
+          updateProductDiscount(product.id, event.target.value, row);
+        });
+
+        productList.appendChild(row);
+      });
+
+      renderProductMetrics(products);
+    }
+
+    function toggleProductSold(productId) {
+      const products = getProducts();
+      const product = products.find((item) => item.id === productId);
+      if (!product) return;
+      product.sold = !product.sold;
+      saveProducts(products);
+      renderProducts();
+    }
+
+    function updateProductDiscount(productId, rawValue, row) {
+      const products = getProducts();
+      const product = products.find((item) => item.id === productId);
+      if (!product) return;
+
+      product.discount = clamp(parseMoney(rawValue), 0, 100);
+      saveProducts(products);
+
+      const finalPrice = getDiscountedPrice(product.price, product.discount);
+      const commission = product.sold ? finalPrice * 0.05 : 0;
+      const finalPriceNode = row.querySelector(".js-final-price");
+      const commissionNode = row.querySelector(".js-commission");
+      if (finalPriceNode) finalPriceNode.textContent = `После скидки: ${formatMoney(finalPrice)}`;
+      if (commissionNode) commissionNode.textContent = `5% сотруднику: ${formatMoney(commission)}`;
+      renderProductMetrics(products);
+    }
+
+    function renderProductMetrics(products = getProducts()) {
+      const soldProducts = products.filter((product) => product.sold);
+      const revenue = soldProducts.reduce((sum, product) => {
+        const discount = clamp(Number(product.discount) || 0, 0, 100);
+        return sum + getDiscountedPrice(product.price, discount);
+      }, 0);
+
+      soldCountValue.textContent = String(soldProducts.length);
+      soldRevenueValue.textContent = formatMoney(revenue);
+      soldCommissionValue.textContent = formatMoney(revenue * 0.05);
+    }
+
+    function getProducts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || "[]");
+      } catch (error) {
+        console.warn("Не удалось прочитать базу товаров из localStorage", error);
+        return [];
+      }
+    }
+
+    function saveProducts(products) {
+      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+    }
+
+    function getDiscountedPrice(price, discountPercent) {
+      const discount = clamp(Number(discountPercent) || 0, 0, 100);
+      return Math.max(0, price * (1 - discount / 100));
+    }
+
+    function parseMoney(value) {
+      const normalized = String(value || "")
+        .replace(/\s/g, "")
+        .replace(",", ".")
+        .replace(/[^0-9.]/g, "");
+      const number = Number.parseFloat(normalized);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat("ru-RU", {
+        style: "currency",
+        currency: "RUB",
+        maximumFractionDigits: 0
+      }).format(Number(value) || 0);
+    }
+
+    function clamp(value, min, max) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return min;
+      return Math.min(max, Math.max(min, number));
+    }
+
+
+    function getLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || "[]");
+      } catch (error) {
+        console.warn("Не удалось прочитать историю смен из localStorage", error);
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs));
+    }
+
+    function getReminder() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.reminder) || "null");
+      } catch (error) {
+        console.warn("Не удалось прочитать напоминалку из localStorage", error);
+        return null;
+      }
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "не указана";
+      const date = new Date(`${dateString}T00:00:00`);
+      return date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    /*
+      Как подключить настоящий Google Sheets API вместо локальной имитации:
+
+      Вариант 1 — официальный Google Sheets API:
+      1. Создать проект в Google Cloud Console.
+      2. Включить Google Sheets API.
+      3. Настроить OAuth Client ID или API key.
+      4. Получить spreadsheetId из URL таблицы:
+         https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit
+      5. Запросить диапазон, например "Sheet1!A:B", через endpoint:
+         https://sheets.googleapis.com/v4/spreadsheets/{spreadsheetId}/values/{range}
+      6. После ответа заменить employeeSelect.value на значение из таблицы и вызвать renderSheetStatus().
+
+      Вариант 2 — проще для маленького бизнеса: Google Apps Script как Web App:
+      1. В таблице открыть Extensions / Apps Script.
+      2. Написать doGet(), который читает нужную ячейку и возвращает JSON:
+         return ContentService.createTextOutput(JSON.stringify({ employee: "Иванов" }))
+           .setMimeType(ContentService.MimeType.JSON);
+      3. Опубликовать Apps Script как Web App.
+      4. В этом HTML вызвать fetch(webAppUrl), получить JSON и обновить сотрудника.
+
+      В этом файле оставлена полностью рабочая локальная имитация, чтобы сайт работал без токенов,
+      OAuth, backend-сервера и внешних зависимостей.
+    */
+  </script>
+</body>
+</html>
